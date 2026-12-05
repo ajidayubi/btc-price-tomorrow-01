@@ -75,6 +75,12 @@ function main(): void {
   if (priceMatches.length !== 1) {
     throw new Error(`entry text must name exactly one price, found ${priceMatches.length}`);
   }
+  // Sanity: a retest call must sit inside the day's traded range — a
+  // forecast below the flush low or above the day's high would contradict
+  // the snapshot it was computed from.
+  if (price < SNAPSHOT.low24h || price > SNAPSHOT.high24h) {
+    throw new Error(`forecast ${formatUsd(price)} outside the day's range`);
+  }
 
   const outPath = resolve("/output/entry.txt");
   mkdirSync(dirname(outPath), { recursive: true });
